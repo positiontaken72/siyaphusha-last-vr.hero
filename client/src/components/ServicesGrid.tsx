@@ -5,7 +5,7 @@ import materialHandlingImg from "@assets/material_handling_1764810320659.jpeg";
 import stockpileImg from "@assets/stock_pile_loading_1764810457750.webp";
 import crushingImg from "@assets/Rietvlei-Crushing-and-Screening_002_1764299692632.jpeg";
 import soilImg from "@assets/soilstripping-1_1764810317359.jpeg";
-import civilsImg from "@assets/generated_images/civil_engineering_construction_at_a_mine..png";
+import civilsImg from "@assets/Civil-Construction-Maintenance-Plant-Hire-Silo-foundations-Si_1764811749323.jpeg";
 
 const services = [
   {

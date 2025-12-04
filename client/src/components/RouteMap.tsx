@@ -37,13 +37,10 @@ const createIndustrialIcon = (color: string) => divIcon({
 const locations = [
   { lat: -26.0560, lng: 29.0173, label: "Phola Plant", color: "#f59e0b" },
   { lat: -25.9419, lng: 29.1895, label: "Greenside RLT", color: "#f59e0b" },
-  { lat: -26.435372270015396, lng: 29.21112215760047, label: "Isibonelo Coal Mine", color: "#3b82f6" },
+  { lat: -26.435372270015396, lng: 29.21112215760047, label: "Isibonelo", color: "#3b82f6" },
   { lat: -25.91534884536279, lng: 29.169439706958293, label: "Landau MRD", color: "#3b82f6" },
-  { lat: -25.846623707792215, lng: 29.86540228128284, label: "Umsimbithi Mine", color: "#10b981" },
-  { lat: -25.909646040580206, lng: 28.91527772883556, label: "Kusile Power Station", color: "#ef4444" },
-  { lat: -26.08966068731775, lng: 28.96724703253338, label: "Kendal Power Station", color: "#ef4444" },
-  { lat: -25.95731760936331, lng: 29.34369921534223, label: "Duvha Power Station", color: "#ef4444" },
-  { lat: -26.199215914935703, lng: 29.01072340184891, label: "Zibulo Colliery", color: "#8b5cf6" },
+  { lat: -25.846623707792215, lng: 29.86540228128284, label: "Umsimbithi", color: "#10b981" },
+  { lat: -25.95731760936331, lng: 29.34369921534223, label: "Duvha", color: "#ef4444" },
 ];
 
 const routes = [
@@ -60,28 +57,19 @@ const routes = [
     id: 2,
     name: "Isibonelo to Landau",
     color: "#3b82f6",
-    start: { lat: -26.435372270015396, lng: 29.21112215760047, label: "Isibonelo Coal Mine" },
+    start: { lat: -26.435372270015396, lng: 29.21112215760047, label: "Isibonelo" },
     end: { lat: -25.91534884536279, lng: 29.169439706958293, label: "Landau MRD" },
     description: "Hauling Coal from Isibonelo to Landau MRD for Thungela Resources",
     volume: "150,000 Tons"
   },
   {
     id: 3,
-    name: "Umsimbithi to Eskom",
-    color: "#ef4444",
-    start: { lat: -25.846623707792215, lng: 29.86540228128284, label: "Umsimbithi Mine" },
-    end: { lat: -25.95731760936331, lng: 29.34369921534223, label: "Duvha Power Station" },
+    name: "Umsimbithi to Duvha",
+    color: "#10b981",
+    start: { lat: -25.846623707792215, lng: 29.86540228128284, label: "Umsimbithi" },
+    end: { lat: -25.95731760936331, lng: 29.34369921534223, label: "Duvha" },
     description: "Hauling Coal for Umsimbithi Mine to Eskom Power Stations for Glencore",
     volume: "750,000 Tons"
-  },
-  {
-    id: 4,
-    name: "Zibulo Operations",
-    color: "#8b5cf6",
-    start: { lat: -26.199215914935703, lng: 29.01072340184891, label: "Zibulo Colliery" },
-    end: { lat: -25.909646040580206, lng: 28.91527772883556, label: "Kusile Power Station" },
-    description: "Coal transport from Zibulo Colliery to Kusile Power Station",
-    volume: "300,000 Tons"
   }
 ];
 
@@ -91,71 +79,88 @@ export function RouteMap() {
   return (
     <section className="py-20 bg-white">
       <div className="container mx-auto px-4">
-        <div className="flex flex-col md:flex-row gap-12">
+        <div className="flex flex-col lg:flex-row gap-8">
           {/* Map Controls / Info */}
-          <div className="md:w-1/3 space-y-6">
-            <div className="mb-8">
-              <span className="text-secondary font-bold uppercase tracking-widest text-sm mb-2 block">Logistical Reach</span>
-              <h2 className="font-heading font-black text-3xl text-primary mb-4">OPERATIONAL FOOTPRINT</h2>
-              <p className="text-gray-600">
+          <div className="lg:w-2/5 flex flex-col">
+            <div className="mb-6">
+              <span className="text-gray-500 font-bold uppercase tracking-widest text-sm mb-2 block">Logistical Reach</span>
+              <h2 className="font-heading font-black text-3xl text-black mb-4">OPERATIONAL FOOTPRINT</h2>
+              <p className="text-gray-600 text-sm">
                 Our logistics network spans key mining hubs across Mpumalanga, delivering efficiency and reliability on every route.
               </p>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-3 flex-1">
               {routes.map((route) => (
                 <div 
                   key={route.id}
+                  data-testid={`route-card-${route.id}`}
                   className={cn(
-                    "p-4 rounded-lg border-l-4 cursor-pointer transition-all hover:shadow-md",
-                    activeRoute === route.id ? "bg-gray-50 shadow-md" : "bg-white border-gray-200"
+                    "p-4 border-l-4 cursor-pointer transition-all",
+                    activeRoute === route.id ? "bg-gray-100" : "bg-gray-50"
                   )}
                   style={{ borderLeftColor: route.color }}
                   onClick={() => setActiveRoute(activeRoute === route.id ? null : route.id)}
                   onMouseEnter={() => setActiveRoute(route.id)}
+                  onMouseLeave={() => setActiveRoute(null)}
                 >
-                  <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-bold text-primary">{route.name}</h4>
-                    <span className="text-xs font-bold px-2 py-1 bg-gray-200 rounded text-gray-600">{route.volume}</span>
+                  <div className="flex justify-between items-center gap-2 mb-1">
+                    <h4 className="font-bold text-black text-sm">{route.name}</h4>
+                    <span className="text-xs font-bold px-2 py-1 bg-white text-gray-600 whitespace-nowrap">{route.volume}</span>
                   </div>
-                  <p className="text-xs text-gray-500">{route.description}</p>
+                  <p className="text-xs text-gray-500 leading-relaxed">{route.description}</p>
                 </div>
               ))}
+            </div>
+
+            {/* Legend */}
+            <div className="mt-6 pt-4 border-t border-gray-200">
+              <p className="text-xs text-gray-500 font-medium mb-2">LEGEND</p>
+              <div className="flex flex-wrap gap-4 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-amber-500"></span>
+                  <span className="text-gray-600">Thungela Route 1</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-blue-500"></span>
+                  <span className="text-gray-600">Thungela Route 2</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+                  <span className="text-gray-600">Glencore Route</span>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Map Container */}
-          <div className="md:w-2/3 h-[500px] rounded-xl overflow-hidden shadow-2xl border-4 border-white relative z-0">
+          <div className="lg:w-3/5 min-h-[400px] lg:min-h-0 overflow-hidden border border-gray-200 relative z-0">
              <MapContainer 
-              center={[-26.15, 29.5]} 
+              center={[-26.0, 29.4]} 
               zoom={9} 
-              scrollWheelZoom={false} 
-              style={{ height: "100%", width: "100%" }}
+              scrollWheelZoom={true}
+              zoomControl={true}
+              style={{ height: "100%", width: "100%", minHeight: "400px" }}
             >
-              {/* Satellite view using ESRI World Imagery */}
+              {/* Clean satellite view */}
               <TileLayer
-                attribution='&copy; Tiles &copy; Esri'
+                attribution='&copy; Esri'
                 url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
               />
-              {/* Streets/Roads overlay */}
+              {/* Minimal roads overlay */}
               <TileLayer
-                attribution='&copy; Tiles &copy; Esri'
+                attribution=''
                 url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"
               />
-              {/* Labels layer for satellite view */}
-              <TileLayer
-                attribution='&copy; Tiles &copy; Esri'
-                url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-              />
 
-              {/* All location markers */}
+              {/* Location markers - show tooltip on hover only */}
               {locations.map((location, index) => (
                 <Marker 
                   key={`loc-${index}`}
                   position={[location.lat, location.lng]} 
                   icon={createIndustrialIcon(location.color)}
                 >
-                  <Tooltip direction="top" offset={[0, -10]} opacity={1} permanent>
+                  <Tooltip direction="top" offset={[0, -10]} opacity={0.9}>
                     <span className="font-bold text-xs">{location.label}</span>
                   </Tooltip>
                 </Marker>
@@ -171,16 +176,16 @@ export function RouteMap() {
                   ]}
                   pathOptions={{ 
                     color: route.color, 
-                    weight: activeRoute === route.id ? 6 : 3,
-                    opacity: activeRoute === route.id ? 1 : 0.6,
-                    dashArray: activeRoute === route.id ? '10, 10' : undefined,
+                    weight: activeRoute === route.id ? 5 : 3,
+                    opacity: activeRoute === route.id ? 1 : 0.7,
+                    dashArray: activeRoute === route.id ? '8, 8' : undefined,
                     className: activeRoute === route.id ? 'animate-dash' : ''
                   }}
                 >
                   <Popup>
-                    <div className="p-2">
-                      <h5 className="font-bold">{route.name}</h5>
-                      <p className="text-xs">{route.description}</p>
+                    <div className="p-1">
+                      <h5 className="font-bold text-sm">{route.name}</h5>
+                      <p className="text-xs text-gray-600">{route.description}</p>
                       <p className="text-xs font-bold mt-1">Volume: {route.volume}</p>
                     </div>
                   </Popup>
@@ -200,6 +205,9 @@ export function RouteMap() {
         }
         .animate-dash {
           animation: dash 5s linear infinite;
+        }
+        .leaflet-container {
+          font-family: inherit;
         }
       `}</style>
     </section>
