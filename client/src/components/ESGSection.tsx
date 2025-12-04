@@ -1,33 +1,23 @@
-import { Award, Leaf, Shield } from "lucide-react";
-
-import safetyImg from "@assets/generated_images/heavy_machinery_stripping_topsoil..png";
-import qualityImg from "@assets/generated_images/coal_crushing_and_screening_plant..png";
-import environmentImg from "@assets/generated_images/green_reclaimed_mining_land_with_grass_and_trees..png";
+import { HardHat, BadgeCheck, TreePine, Shield } from "lucide-react";
 
 const values = [
   {
     id: 1,
     title: "SAFETY FIRST",
     description: "\"Zero harm philosophy.\" We maintain a safety record second to none, prioritizing the well-being of our workforce and communities above all operational targets.",
-    image: safetyImg,
-    icon: Shield,
-    color: "blue"
+    icon: HardHat,
   },
   {
     id: 2,
     title: "EXCELLENT QUALITY",
     description: "We deliver on-schedule with the highest standards of proficiency. Our commitment to quality ensures efficiency and reliability in every project we undertake.",
-    image: qualityImg,
-    icon: Award,
-    color: "green"
+    icon: BadgeCheck,
   },
   {
     id: 3,
     title: "ENVIRONMENT CARE",
     description: "We are committed to sustainable mining practices, from responsible soil stripping to comprehensive mine rehabilitation that restores land for future generations.",
-    image: environmentImg,
-    icon: Leaf,
-    color: "amber"
+    icon: TreePine,
   }
 ];
 
@@ -56,20 +46,8 @@ export function ESGSection() {
                 key={value.id}
                 className="group bg-white border border-gray-100 overflow-hidden transition-all duration-500 hover:shadow-lg"
               >
-                <div className="aspect-[16/10] overflow-hidden relative">
-                  <img
-                    src={value.image}
-                    alt={value.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  <div className={`absolute bottom-4 left-4 w-12 h-12 rounded flex items-center justify-center ${
-                    value.color === 'blue' ? 'bg-blue-500' :
-                    value.color === 'green' ? 'bg-green-500' :
-                    'bg-amber-500'
-                  }`}>
-                    <Icon className="h-6 w-6 text-white" />
-                  </div>
+                <div className="aspect-[16/10] bg-gray-100 flex items-center justify-center">
+                  <Icon className="h-20 w-20 text-black stroke-[1.5]" />
                 </div>
                 <div className="p-6 sm:p-8">
                   <h3 className="font-heading font-bold text-lg sm:text-xl text-black mb-3">

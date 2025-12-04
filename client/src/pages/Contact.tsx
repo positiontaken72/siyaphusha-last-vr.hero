@@ -18,7 +18,7 @@ export function Contact() {
           <div className="grid lg:grid-cols-2 gap-16">
             <div>
               <span className="text-black font-bold uppercase tracking-widest text-sm mb-2 block">Get In Touch</span>
-              <h2 className="font-heading font-black text-3xl text-black mb-8">HEAD OFFICE</h2>
+              <h2 className="font-heading font-black text-3xl text-black mb-8">CONTACT DETAILS</h2>
               
               <div className="space-y-8 mb-12">
                 <div className="flex items-start gap-6">

@@ -1,7 +1,7 @@
 import { Target, Award, ChevronRight } from "lucide-react";
 
-import thembaNkosiImg from "@assets/WhatsApp_Image_2025-12-03_at_03.06.54_1468d7c2_1764724263634.jpg";
-import sollyHowardImg from "@assets/WhatsApp_Image_2025-12-03_at_03.06.55_712bfc15_1764724265338.jpg";
+import sollyHowardImg from "@assets/WhatsApp_Image_2025-12-03_at_03.06.54_1468d7c2_1764724263634.jpg";
+import thembaNkosiImg from "@assets/WhatsApp_Image_2025-12-03_at_03.06.55_712bfc15_1764724265338.jpg";
 
 const leaders = [
   {

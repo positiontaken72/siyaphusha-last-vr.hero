@@ -34,33 +34,54 @@ const createIndustrialIcon = (color: string) => divIcon({
   iconAnchor: [8, 8],
 });
 
+const locations = [
+  { lat: -26.0560, lng: 29.0173, label: "Phola Plant", color: "#f59e0b" },
+  { lat: -25.9419, lng: 29.1895, label: "Greenside RLT", color: "#f59e0b" },
+  { lat: -26.435372270015396, lng: 29.21112215760047, label: "Isibonelo Coal Mine", color: "#3b82f6" },
+  { lat: -25.91534884536279, lng: 29.169439706958293, label: "Landau MRD", color: "#3b82f6" },
+  { lat: -25.846623707792215, lng: 29.86540228128284, label: "Umsimbithi Mine", color: "#10b981" },
+  { lat: -25.909646040580206, lng: 28.91527772883556, label: "Kusile Power Station", color: "#ef4444" },
+  { lat: -26.08966068731775, lng: 28.96724703253338, label: "Kendal Power Station", color: "#ef4444" },
+  { lat: -25.95731760936331, lng: 29.34369921534223, label: "Duvha Power Station", color: "#ef4444" },
+  { lat: -26.199215914935703, lng: 29.01072340184891, label: "Zibulo Colliery", color: "#8b5cf6" },
+];
+
 const routes = [
   {
     id: 1,
     name: "Phola to Greenside",
-    color: "#f59e0b", // Secondary Orange
-    start: { lat: -26.0086, lng: 29.0486, label: "Phola Plant" },
-    end: { lat: -25.9333, lng: 29.1833, label: "Greenside RLT" },
+    color: "#f59e0b",
+    start: { lat: -26.0560, lng: 29.0173, label: "Phola Plant" },
+    end: { lat: -25.9419, lng: 29.1895, label: "Greenside RLT" },
     description: "Hauling Coal from Phola Plant to Greenside (RLT) for Thungela Resources",
     volume: "500,000 Tons"
   },
   {
     id: 2,
     name: "Isibonelo to Landau",
-    color: "#3b82f6", // Blue
-    start: { lat: -26.3167, lng: 29.2500, label: "Isibonelo Coal Mine" },
-    end: { lat: -25.8833, lng: 29.2333, label: "Landau MRD" },
+    color: "#3b82f6",
+    start: { lat: -26.435372270015396, lng: 29.21112215760047, label: "Isibonelo Coal Mine" },
+    end: { lat: -25.91534884536279, lng: 29.169439706958293, label: "Landau MRD" },
     description: "Hauling Coal from Isibonelo to Landau MRD for Thungela Resources",
     volume: "150,000 Tons"
   },
   {
     id: 3,
     name: "Umsimbithi to Eskom",
-    color: "#ef4444", // Red
-    start: { lat: -26.0167, lng: 29.7167, label: "Umsimbithi Mine" },
-    end: { lat: -26.5167, lng: 29.9833, label: "Eskom Power Stations" },
+    color: "#ef4444",
+    start: { lat: -25.846623707792215, lng: 29.86540228128284, label: "Umsimbithi Mine" },
+    end: { lat: -25.95731760936331, lng: 29.34369921534223, label: "Duvha Power Station" },
     description: "Hauling Coal for Umsimbithi Mine to Eskom Power Stations for Glencore",
     volume: "750,000 Tons"
+  },
+  {
+    id: 4,
+    name: "Zibulo Operations",
+    color: "#8b5cf6",
+    start: { lat: -26.199215914935703, lng: 29.01072340184891, label: "Zibulo Colliery" },
+    end: { lat: -25.909646040580206, lng: 28.91527772883556, label: "Kusile Power Station" },
+    description: "Coal transport from Zibulo Colliery to Kusile Power Station",
+    volume: "300,000 Tons"
   }
 ];
 
@@ -127,45 +148,43 @@ export function RouteMap() {
                 url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
               />
 
+              {/* All location markers */}
+              {locations.map((location, index) => (
+                <Marker 
+                  key={`loc-${index}`}
+                  position={[location.lat, location.lng]} 
+                  icon={createIndustrialIcon(location.color)}
+                >
+                  <Tooltip direction="top" offset={[0, -10]} opacity={1} permanent>
+                    <span className="font-bold text-xs">{location.label}</span>
+                  </Tooltip>
+                </Marker>
+              ))}
+
+              {/* Route Lines */}
               {routes.map((route) => (
-                <div key={route.id}>
-                  {/* Start Marker */}
-                  <Marker position={[route.start.lat, route.start.lng]} icon={createIndustrialIcon(route.color)}>
-                    <Tooltip direction="top" offset={[0, -10]} opacity={1} permanent>
-                      <span className="font-bold text-xs">{route.start.label}</span>
-                    </Tooltip>
-                  </Marker>
-
-                  {/* End Marker */}
-                  <Marker position={[route.end.lat, route.end.lng]} icon={createIndustrialIcon(route.color)}>
-                    <Tooltip direction="top" offset={[0, -10]} opacity={1} permanent>
-                      <span className="font-bold text-xs">{route.end.label}</span>
-                    </Tooltip>
-                  </Marker>
-
-                  {/* Route Line */}
-                  <Polyline 
-                    positions={[
-                      [route.start.lat, route.start.lng],
-                      [route.end.lat, route.end.lng]
-                    ]}
-                    pathOptions={{ 
-                      color: route.color, 
-                      weight: activeRoute === route.id ? 6 : 3,
-                      opacity: activeRoute === route.id ? 1 : 0.6,
-                      dashArray: activeRoute === route.id ? '10, 10' : undefined,
-                      className: activeRoute === route.id ? 'animate-dash' : ''
-                    }}
-                  >
-                    <Popup>
-                      <div className="p-2">
-                        <h5 className="font-bold">{route.name}</h5>
-                        <p className="text-xs">{route.description}</p>
-                        <p className="text-xs font-bold mt-1">Volume: {route.volume}</p>
-                      </div>
-                    </Popup>
-                  </Polyline>
-                </div>
+                <Polyline 
+                  key={route.id}
+                  positions={[
+                    [route.start.lat, route.start.lng],
+                    [route.end.lat, route.end.lng]
+                  ]}
+                  pathOptions={{ 
+                    color: route.color, 
+                    weight: activeRoute === route.id ? 6 : 3,
+                    opacity: activeRoute === route.id ? 1 : 0.6,
+                    dashArray: activeRoute === route.id ? '10, 10' : undefined,
+                    className: activeRoute === route.id ? 'animate-dash' : ''
+                  }}
+                >
+                  <Popup>
+                    <div className="p-2">
+                      <h5 className="font-bold">{route.name}</h5>
+                      <p className="text-xs">{route.description}</p>
+                      <p className="text-xs font-bold mt-1">Volume: {route.volume}</p>
+                    </div>
+                  </Popup>
+                </Polyline>
               ))}
             </MapContainer>
           </div>
