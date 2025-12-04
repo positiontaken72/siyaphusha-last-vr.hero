@@ -34,13 +34,54 @@ const createIndustrialIcon = (color: string) => divIcon({
   iconAnchor: [8, 8],
 });
 
-const locations = [
-  { lat: -26.0560, lng: 29.0173, label: "Phola Plant", color: "#f59e0b" },
-  { lat: -25.9419, lng: 29.1895, label: "Greenside RLT", color: "#f59e0b" },
-  { lat: -26.435372270015396, lng: 29.21112215760047, label: "Isibonelo", color: "#3b82f6" },
-  { lat: -25.91534884536279, lng: 29.169439706958293, label: "Landau MRD", color: "#3b82f6" },
-  { lat: -25.846623707792215, lng: 29.86540228128284, label: "Umsimbithi", color: "#10b981" },
-  { lat: -25.95731760936331, lng: 29.34369921534223, label: "Duvha", color: "#ef4444" },
+// Custom Power Station Icon (larger, distinct)
+const createPowerStationIcon = () => divIcon({
+  className: 'bg-transparent border-none',
+  html: `<div style="
+    background-color: #dc2626;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid #fef2f2;
+    box-shadow: 0 0 12px rgba(220,38,38,0.6), 0 0 20px rgba(220,38,38,0.3);
+    position: relative;
+  ">
+    <div style="
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 6px;
+      height: 6px;
+      background: #fef2f2;
+      border-radius: 50%;
+    "></div>
+  </div>`,
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
+});
+
+// Mining/Plant locations
+const miningLocations = [
+  { lat: -26.0560, lng: 29.0173, label: "Phola Plant", type: "Coal Processing", color: "#f59e0b" },
+  { lat: -25.9419, lng: 29.1895, label: "Greenside RLT", type: "Rail Loading Terminal", color: "#f59e0b" },
+  { lat: -26.435372270015396, lng: 29.21112215760047, label: "Isibonelo Mine", type: "Coal Mine", color: "#3b82f6" },
+  { lat: -25.91534884536279, lng: 29.169439706958293, label: "Landau MRD", type: "Multi-Product Rail", color: "#3b82f6" },
+  { lat: -25.846623707792215, lng: 29.86540228128284, label: "Umsimbithi Mine", type: "Coal Mine", color: "#10b981" },
+];
+
+// Eskom Power Stations - connected as a network
+const powerStations = [
+  { lat: -25.909646040580206, lng: 28.91527772883556, label: "Kusile", capacity: "4,800 MW", status: "Operational" },
+  { lat: -26.08966068731775, lng: 28.96724703253338, label: "Kendal", capacity: "4,116 MW", status: "Operational" },
+  { lat: -25.95731760936331, lng: 29.34369921534223, label: "Duvha", capacity: "3,600 MW", status: "Operational" },
+];
+
+// Eskom grid connections (web pattern)
+const eskomGridConnections = [
+  { from: powerStations[0], to: powerStations[1] }, // Kusile to Kendal
+  { from: powerStations[1], to: powerStations[2] }, // Kendal to Duvha
+  { from: powerStations[0], to: powerStations[2] }, // Kusile to Duvha (completes triangle)
 ];
 
 const routes = [
@@ -116,7 +157,7 @@ export function RouteMap() {
             {/* Legend */}
             <div className="mt-6 pt-4 border-t border-gray-200">
               <p className="text-xs text-gray-500 font-medium mb-2">LEGEND</p>
-              <div className="flex flex-wrap gap-4 text-xs">
+              <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-amber-500"></span>
                   <span className="text-gray-600">Thungela Route 1</span>
@@ -128,6 +169,10 @@ export function RouteMap() {
                 <div className="flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
                   <span className="text-gray-600">Glencore Route</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-red-600 shadow-sm" style={{ boxShadow: '0 0 6px rgba(220,38,38,0.5)' }}></span>
+                  <span className="text-gray-600">Eskom Power Grid</span>
                 </div>
               </div>
             </div>
@@ -153,16 +198,78 @@ export function RouteMap() {
                 url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"
               />
 
-              {/* Location markers - show tooltip on hover only */}
-              {locations.map((location, index) => (
+              {/* Mining/Plant location markers with enhanced tooltips */}
+              {miningLocations.map((location, index) => (
                 <Marker 
                   key={`loc-${index}`}
                   position={[location.lat, location.lng]} 
                   icon={createIndustrialIcon(location.color)}
                 >
-                  <Tooltip direction="top" offset={[0, -10]} opacity={0.9}>
-                    <span className="font-bold text-xs">{location.label}</span>
+                  <Tooltip 
+                    direction="top" 
+                    offset={[0, -10]} 
+                    opacity={0.95}
+                    className="custom-tooltip"
+                  >
+                    <div style={{ padding: '2px 0' }}>
+                      <div style={{ fontWeight: 700, fontSize: '11px', color: '#111' }}>{location.label}</div>
+                      <div style={{ fontSize: '10px', color: '#666', marginTop: '1px' }}>{location.type}</div>
+                    </div>
                   </Tooltip>
+                </Marker>
+              ))}
+
+              {/* Eskom Power Grid Network (Web Connections) */}
+              {eskomGridConnections.map((connection, index) => (
+                <Polyline 
+                  key={`eskom-grid-${index}`}
+                  positions={[
+                    [connection.from.lat, connection.from.lng],
+                    [connection.to.lat, connection.to.lng]
+                  ]}
+                  pathOptions={{ 
+                    color: '#dc2626', 
+                    weight: 2,
+                    opacity: 0.7,
+                    dashArray: '6, 4',
+                  }}
+                >
+                  <Tooltip sticky>
+                    <span style={{ fontSize: '10px', color: '#666' }}>Eskom Power Grid</span>
+                  </Tooltip>
+                </Polyline>
+              ))}
+
+              {/* Eskom Power Station markers */}
+              {powerStations.map((station, index) => (
+                <Marker 
+                  key={`power-${index}`}
+                  position={[station.lat, station.lng]} 
+                  icon={createPowerStationIcon()}
+                >
+                  <Tooltip 
+                    direction="top" 
+                    offset={[0, -12]} 
+                    opacity={0.95}
+                    className="custom-tooltip"
+                  >
+                    <div style={{ padding: '2px 0' }}>
+                      <div style={{ fontWeight: 700, fontSize: '11px', color: '#dc2626' }}>{station.label} Power Station</div>
+                      <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>
+                        <span style={{ fontWeight: 600 }}>{station.capacity}</span> | {station.status}
+                      </div>
+                    </div>
+                  </Tooltip>
+                  <Popup>
+                    <div style={{ padding: '4px' }}>
+                      <h5 style={{ fontWeight: 700, fontSize: '13px', margin: 0, color: '#111' }}>{station.label} Power Station</h5>
+                      <p style={{ fontSize: '11px', color: '#666', margin: '4px 0 0' }}>
+                        Eskom Coal-Fired Power Station<br/>
+                        Capacity: <strong>{station.capacity}</strong><br/>
+                        Status: {station.status}
+                      </p>
+                    </div>
+                  </Popup>
                 </Marker>
               ))}
 
@@ -196,7 +303,7 @@ export function RouteMap() {
         </div>
       </div>
       
-      {/* CSS for dash animation */}
+      {/* CSS for dash animation and custom tooltips */}
       <style>{`
         @keyframes dash {
           to {
@@ -208,6 +315,27 @@ export function RouteMap() {
         }
         .leaflet-container {
           font-family: inherit;
+        }
+        .leaflet-tooltip {
+          background: rgba(255, 255, 255, 0.96);
+          border: none;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+          padding: 6px 10px;
+          font-family: inherit;
+        }
+        .leaflet-tooltip-top:before {
+          border-top-color: rgba(255, 255, 255, 0.96);
+        }
+        .leaflet-popup-content-wrapper {
+          border-radius: 0;
+          box-shadow: 0 3px 14px rgba(0,0,0,0.2);
+        }
+        .leaflet-popup-content {
+          margin: 10px 12px;
+          font-family: inherit;
+        }
+        .leaflet-popup-tip {
+          background: white;
         }
       `}</style>
     </section>
